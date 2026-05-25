@@ -451,7 +451,11 @@ body {
 <div id="authScreen" class="auth-screen">
   <div class="auth-box">
     <h1>辽宁阜新平安财险商机管理平台</h1>
-    <p class="auth-subtitle">请输入账号密码登录</p>
+    <p class="auth-subtitle">请登录或注册账号</p>
+    <div class="auth-tabs">
+      <div class="auth-tab active" id="tabLogin" onclick="window.switchAuthTab('login')">登录</div>
+      <div class="auth-tab" id="tabRegister" onclick="window.switchAuthTab('register')">注册</div>
+    </div>
     <div id="authForm"></div>
     <div class="auth-error" id="authError"></div>
   </div>
@@ -634,12 +638,26 @@ var editId = null;
 var searchQuery = '';
 
 // ──────────────── Auth UI ────────────────
+var authMode = 'login';
+
+window.switchAuthTab = function(mode) {
+  authMode = mode;
+  document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
+  document.getElementById('tabRegister').classList.toggle('active', mode === 'register');
+  renderAuthForm();
+};
 
 function renderAuthForm() {
+  var isLogin = authMode === 'login';
   var html = '';
   html += '<div class="auth-field"><label>用户名</label><input type="text" id="authUsername" placeholder="请输入用户名"></div>';
   html += '<div class="auth-field"><label>密码</label><input type="password" id="authPassword" placeholder="请输入密码"></div>';
-  html += '<button class="auth-btn" onclick="window.handleAuth()">登录</button>';
+  html += '<button class="auth-btn" onclick="window.handleAuth()">'+ (isLogin ? '登录' : '注册') +'</button>';
+  if (isLogin) {
+    html += '<div class="auth-switch">还没有账号？<a onclick="window.switchAuthTab(\'register\')">立即注册</a></div>';
+  } else {
+    html += '<div class="auth-switch">已有账号？<a onclick="window.switchAuthTab(\'login\')">去登录</a></div>';
+  }
   document.getElementById('authForm').innerHTML = html;
   document.getElementById('authError').textContent = '';
 }
@@ -651,20 +669,32 @@ window.handleAuth = function() {
     document.getElementById('authError').textContent = '请填写用户名和密码';
     return;
   }
-  var user = loginUser(username, password);
-  if (!user) {
-    document.getElementById('authError').textContent = '用户名或密码错误';
-    return;
-  }
-  currentUser = user;
-  // Seed demo data if first login and no data
-  if (loadData().length === 0 && user.role === 'agent') {
+  if (authMode === 'register') {
+    var result = registerUser(username, password, 'agent');
+    if (result.error) {
+      document.getElementById('authError').textContent = result.error;
+      return;
+    }
+    var user = result.user;
     seedData(user.id);
     opportunities = loadData();
+    currentUser = user;
+    enterApp();
   } else {
-    opportunities = loadData();
+    var user = loginUser(username, password);
+    if (!user) {
+      document.getElementById('authError').textContent = '用户名或密码错误';
+      return;
+    }
+    currentUser = user;
+    if (loadData().length === 0 && user.role === 'agent') {
+      seedData(user.id);
+      opportunities = loadData();
+    } else {
+      opportunities = loadData();
+    }
+    enterApp();
   }
-  enterApp();
 };
 
 function enterApp() {
@@ -684,6 +714,7 @@ window.logout = function() {
   document.getElementById('authScreen').classList.remove('hidden');
   document.getElementById('appScreen').classList.add('hidden');
   document.body.style.background = '';
+  authMode = 'login';
   renderAuthForm();
 };
 
