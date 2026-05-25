@@ -1,0 +1,1676 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>辽宁阜新平安财险商机管理平台</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --primary: #3b82f6;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --bg: #f0f2f5;
+  --sidebar: #1a1a2e;
+  --card-bg: #fff;
+  --text: #1f2937;
+  --text-secondary: #6b7280;
+  --border: #e5e7eb;
+  --stage-lead: #93c5fd;
+  --stage-opportunity: #60a5fa;
+  --stage-quotation: #3b82f6;
+  --stage-negotiation: #2563eb;
+  --stage-won: #10b981;
+  --stage-lost: #ef4444;
+  --radius: 8px;
+  --shadow: 0 1px 3px rgba(0,0,0,.08);
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* Top Bar */
+.topbar {
+  height: 52px; min-height: 52px; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  color: #fff; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 24px; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,.15);
+}
+.topbar-title {
+  font-size: 16px; font-weight: 700; letter-spacing: .5px; white-space: nowrap;
+}
+.topbar-right {
+  display: flex; align-items: center; gap: 16px;
+}
+.topbar .user-info {
+  display: flex; align-items: center; gap: 8px; font-size: 13px; color: rgba(255,255,255,.85);
+  background: rgba(255,255,255,.08); padding: 6px 12px; border-radius: 8px;
+}
+.topbar .user-info .user-role-tag { padding: 2px 8px; border-radius: 8px; font-size: 10px; font-weight: 700; letter-spacing: .3px; }
+.topbar .user-info .user-role-tag.agent { background: #dbeafe; color: #1e40af; }
+.topbar .user-info .user-role-tag.manager { background: #fef3c7; color: #92400e; }
+.topbar .logout-btn {
+  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); color: rgba(255,255,255,.7);
+  padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 12px; transition: all .2s;
+}
+.topbar .logout-btn:hover { background: rgba(239,68,68,.15); border-color: rgba(239,68,68,.4); color: #fca5a5; }
+
+/* App Body (sidebar + main) */
+.app-body { display: flex; flex: 1; overflow: hidden; }
+
+/* Sidebar */
+.sidebar {
+  width: 210px; min-width: 210px;
+  background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+  color: #fff; display: flex; flex-direction: column; padding: 0;
+}
+.sidebar-nav { flex: 1; padding: 12px 0; }
+.sidebar-nav-item {
+  display: flex; align-items: center; gap: 10px; padding: 11px 18px; cursor: pointer;
+  color: rgba(255,255,255,.55); transition: all .2s; font-size: 14px;
+  border-left: 3px solid transparent; margin: 2px 8px; border-radius: 6px;
+}
+.sidebar-nav-item:hover { background: rgba(255,255,255,.06); color: #e2e8f0; }
+.sidebar-nav-item.active { background: rgba(59,130,246,.18); color: #fff; border-left-color: var(--primary); font-weight: 600; }
+.sidebar-nav-item .icon { font-size: 17px; width: 22px; text-align: center; }
+
+/* Main */
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Toolbar */
+.toolbar {
+  background: #fff; padding: 14px 28px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 16px; flex-shrink: 0;
+}
+.toolbar-title { font-size: 18px; font-weight: 700; white-space: nowrap; color: #1e293b; }
+.toolbar-search {
+  flex: 1; max-width: 320px; padding: 9px 14px;
+  border: 2px solid #e2e8f0; border-radius: 10px; font-size: 14px; outline: none;
+  transition: all .2s; background: #f8fafc;
+}
+.toolbar-search:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(59,130,246,.08); }
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 9px 18px;
+  border: none; border-radius: 10px; font-size: 13px; cursor: pointer; font-weight: 600;
+  transition: all .2s; white-space: nowrap; letter-spacing: .2px;
+}
+.btn-primary { background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff; box-shadow: 0 2px 8px rgba(37,99,235,.2); }
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(37,99,235,.3); }
+.btn-outline { background: #fff; color: var(--primary); border: 2px solid #e2e8f0; }
+.btn-outline:hover { background: #eff6ff; border-color: var(--primary); }
+.btn-success { background: linear-gradient(135deg, #10b981, #059669); color: #fff; box-shadow: 0 2px 8px rgba(5,150,105,.2); }
+.btn-success:hover { transform: translateY(-1px); }
+.btn-danger { background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; box-shadow: 0 2px 8px rgba(220,38,38,.2); }
+.btn-danger:hover { transform: translateY(-1px); }
+.btn-warning { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; box-shadow: 0 2px 8px rgba(217,119,6,.2); }
+.btn-warning:hover { transform: translateY(-1px); }
+.btn-sm { padding: 5px 12px; font-size: 12px; border-radius: 8px; }
+.btn:disabled { opacity: .5; cursor: not-allowed; transform: none !important; }
+.btn:active { transform: translateY(0) !important; }
+
+/* Content */
+.content { flex: 1; overflow: auto; }
+
+/* Stats Row */
+.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; padding: 20px 28px; }
+.stat-card {
+  background: #fff; border-radius: 14px; padding: 18px 22px; box-shadow: 0 1px 3px rgba(0,0,0,.04), 0 1px 2px rgba(0,0,0,.06);
+  display: flex; flex-direction: column; gap: 8px; position: relative; overflow: hidden;
+  transition: all .2s;
+}
+.stat-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,.08); transform: translateY(-1px); }
+.stat-card::after {
+  content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; border-radius: 14px 0 0 14px;
+}
+.stat-card:nth-child(1)::after { background: var(--primary); }
+.stat-card:nth-child(2)::after { background: var(--warning); }
+.stat-card:nth-child(3)::after { background: var(--success); }
+.stat-card:nth-child(4)::after { background: #8b5cf6; }
+.stat-label { font-size: 12px; color: #94a3b8; font-weight: 500; text-transform: uppercase; letter-spacing: .3px; }
+.stat-value { font-size: 28px; font-weight: 800; color: #0f172a; letter-spacing: -.5px; }
+
+/* Kanban Board */
+.board { display: flex; gap: 14px; padding: 0 28px 24px; overflow-x: auto; flex: 1; min-height: 0; }
+.column {
+  min-width: 270px; max-width: 310px; flex: 1;
+  background: #f8fafc; border-radius: 12px; display: flex; flex-direction: column;
+  max-height: calc(100vh - 230px); box-shadow: 0 1px 2px rgba(0,0,0,.03);
+}
+
+.column-header {
+  padding: 13px 16px; font-weight: 700; font-size: 13px; display: flex;
+  align-items: center; justify-content: space-between; border-radius: 12px 12px 0 0;
+  color: #fff; flex-shrink: 0; letter-spacing: .3px;
+}
+.column-count { background: rgba(255,255,255,.3); padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+
+.column-lead .column-header { background: var(--stage-lead); color: #1e3a5f; }
+.column-opportunity .column-header { background: var(--stage-opportunity); color: #1e3a5f; }
+.column-quotation .column-header { background: var(--stage-quotation); }
+.column-negotiation .column-header { background: var(--stage-negotiation); }
+.column-won .column-header { background: var(--stage-won); }
+.column-lost .column-header { background: var(--stage-lost); }
+
+.column-cards {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.column-cards.drag-over { background: rgba(59,130,246,.1); border-radius: 0 0 12px 12px; box-shadow: inset 0 0 0 2px rgba(59,130,246,.3); }
+
+.card {
+  background: #fff; border-radius: 10px; padding: 14px 16px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.04); cursor: pointer;
+  transition: all .2s; display: flex; flex-direction: column; gap: 8px;
+  border: 1px solid #f1f5f9; position: relative;
+}
+.card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  border-radius: 10px 10px 0 0;
+  background: linear-gradient(90deg, var(--primary), #60a5fa);
+}
+.card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,.08); border-color: #e2e8f0; }
+.card.dragging { opacity: .4; transform: rotate(3deg) scale(.98); }
+.card-header { display: flex; justify-content: space-between; align-items: flex-start; }
+.card-customer { font-size: 14px; font-weight: 700; color: #1e293b; word-break: break-all; }
+.card-type {
+  display: inline-block; background: linear-gradient(135deg, #eff6ff, #dbeafe);
+  color: #1e40af; padding: 3px 8px; border-radius: 6px; font-size: 11px;
+  align-self: flex-start; font-weight: 500;
+}
+.card-premium { font-size: 16px; font-weight: 800; color: #d97706; letter-spacing: -.3px; }
+.card-meta { font-size: 12px; color: #94a3b8; display: flex; justify-content: space-between; align-items: center; }
+.badge {
+  display: inline-block; padding: 3px 8px; border-radius: 8px;
+  font-size: 11px; font-weight: 700; letter-spacing: .2px;
+}
+.badge-high { background: #d1fae5; color: #065f46; }
+.badge-mid { background: #fef3c7; color: #92400e; }
+.badge-low { background: #fee2e2; color: #991b1b; }
+
+/* Modal */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(15,23,42,.55); backdrop-filter: blur(4px);
+  z-index: 1000; display: flex; align-items: center; justify-content: center;
+  animation: fadeIn .2s;
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.modal {
+  background: #fff; border-radius: 16px; width: 94%; max-width: 680px; max-height: 85vh;
+  overflow: hidden; box-shadow: 0 24px 80px rgba(0,0,0,.25), 0 0 0 1px rgba(0,0,0,.04);
+  animation: slideUp .25s; display: flex; flex-direction: column;
+}
+@keyframes slideUp { from { transform: translateY(30px) scale(.97); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
+.modal-header {
+  padding: 18px 24px; border-bottom: 1px solid #f1f5f9;
+  background: linear-gradient(135deg, #f8fafc 0%, #fff 100%);
+  font-size: 17px; font-weight: 700; display: flex; justify-content: space-between; align-items: center;
+  color: #0f172a; letter-spacing: .3px;
+}
+.modal-close {
+  background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 50%;
+  cursor: pointer; color: #94a3b8; font-size: 18px; display: flex; align-items: center; justify-content: center;
+  transition: all .2s; line-height: 1;
+}
+.modal-close:hover { background: #fee2e2; color: #ef4444; }
+.modal-body { padding: 24px; overflow-y: auto; flex: 1; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-grid-full { grid-column: 1 / -1; }
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+.form-label { font-size: 12px; font-weight: 600; color: #475569; letter-spacing: .2px; text-transform: uppercase; }
+.form-label .required { color: #ef4444; margin-left: 2px; }
+.form-input, .form-select, .form-textarea {
+  padding: 10px 14px; border: 2px solid #e2e8f0; border-radius: 10px; font-size: 14px;
+  outline: none; font-family: inherit; transition: all .2s; background: #f8fafc; color: #1e293b;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(59,130,246,.1);
+}
+.form-textarea { min-height: 80px; resize: vertical; }
+.form-select { cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 36px; }
+.modal-footer {
+  padding: 16px 24px; border-top: 1px solid #f1f5f9; background: #f8fafc;
+  display: flex; justify-content: space-between; gap: 10px;
+}
+.modal-footer .footer-left { display: flex; gap: 8px; }
+.modal-footer .footer-right { display: flex; gap: 8px; }
+
+/* Import */
+.import-dropzone {
+  border: 2px dashed #cbd5e1; border-radius: 14px; padding: 48px 20px; text-align: center;
+  color: #94a3b8; cursor: pointer; transition: all .25s; margin-bottom: 20px;
+  background: #fafbfc; position: relative;
+}
+.import-dropzone:hover, .import-dropzone.drag-over {
+  border-color: var(--primary); background: #eff6ff; color: var(--primary);
+  box-shadow: 0 0 0 4px rgba(59,130,246,.06);
+}
+.import-dropzone.drag-over { border-style: solid; background: #dbeafe; }
+.import-dropzone .icon { font-size: 44px; margin-bottom: 10px; display: block; }
+.import-preview-table {
+  width: 100%; border-collapse: collapse; font-size: 13px; margin: 16px 0;
+  max-height: 300px; overflow: auto; display: block; border-radius: 10px;
+  border: 1px solid #e5e7eb;
+}
+.import-preview-table th, .import-preview-table td {
+  padding: 9px 12px; border-bottom: 1px solid #f1f5f9; text-align: left;
+}
+.import-preview-table th {
+  background: linear-gradient(180deg, #f8fafc, #f1f5f9); font-weight: 700;
+  position: sticky; top: 0; font-size: 11px; text-transform: uppercase;
+  letter-spacing: .3px; color: #475569; border-bottom: 2px solid #e2e8f0;
+}
+.import-preview-table thead { position: sticky; top: 0; z-index: 1; }
+.import-preview-table tbody tr:hover td { background: #f8fafc; }
+.import-summary {
+  display: flex; gap: 16px; flex-wrap: wrap; padding: 14px 18px;
+  background: linear-gradient(135deg, #f8fafc, #f1f5f9); border-radius: 12px;
+  margin: 16px 0; border: 1px solid #e2e8f0;
+}
+.import-summary-item { font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 4px; }
+.tag {
+  display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 12px;
+  font-size: 11px; font-weight: 700; letter-spacing: .2px; text-transform: uppercase;
+}
+.tag-new { background: #d1fae5; color: #065f46; }
+.tag-update { background: #dbeafe; color: #1e40af; }
+.tag-skip { background: #fee2e2; color: #991b1b; }
+.tag-info { background: #f1f5f9; color: #475569; }
+
+/* Toast */
+.toast-container {
+  position: fixed; top: 24px; right: 24px; z-index: 2000;
+  display: flex; flex-direction: column; gap: 10px; pointer-events: none;
+}
+.toast {
+  padding: 14px 22px; border-radius: 12px; color: #fff; font-size: 14px; font-weight: 600;
+  animation: toastIn .35s cubic-bezier(.4,0,.2,1); box-shadow: 0 8px 24px rgba(0,0,0,.18);
+  max-width: 380px; letter-spacing: .2px; display: flex; align-items: center; gap: 8px;
+  backdrop-filter: blur(8px); pointer-events: auto;
+}
+.toast-success { background: linear-gradient(135deg, #10b981, #059669); }
+.toast-error { background: linear-gradient(135deg, #ef4444, #dc2626); }
+@keyframes toastIn { from { transform: translateX(110%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+/* Stats/Section page */
+.section-stats { display: flex; flex-direction: column; padding: 24px 28px; gap: 24px; }
+
+.chart-row { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.chart-card {
+  background: #fff; border-radius: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.04), 0 1px 2px rgba(0,0,0,.06);
+  padding: 22px 24px; border: 1px solid #f1f5f9; transition: box-shadow .2s;
+}
+.chart-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,.08); }
+.chart-title { font-size: 15px; font-weight: 700; margin-bottom: 20px; color: #0f172a; letter-spacing: .2px; }
+
+/* Funnel chart */
+.funnel { display: flex; align-items: flex-end; gap: 14px; height: 220px; padding: 0 4px; }
+.funnel-bar-wrapper { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+.funnel-bar {
+  width: 100%; max-width: 90px; border-radius: 8px 8px 0 0; transition: height .4s cubic-bezier(.4,0,.2,1);
+  display: flex; align-items: center; justify-content: center; color: #fff;
+  font-size: 13px; font-weight: 700; min-height: 24px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.1);
+}
+.funnel-stage { font-size: 11px; color: #64748b; text-align: center; font-weight: 500; }
+.funnel-count { font-size: 12px; color: #0f172a; font-weight: 700; }
+
+/* Horizontal bar chart */
+.hbar-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.hbar-label { width: 90px; font-size: 13px; text-align: right; flex-shrink: 0; color: #475569; font-weight: 500; }
+.hbar-track { flex: 1; background: #f1f5f9; border-radius: 8px; height: 28px; position: relative; overflow: hidden; }
+.hbar-fill {
+  background: linear-gradient(90deg, #3b82f6, #60a5fa); height: 100%; border-radius: 8px;
+  transition: width .5s cubic-bezier(.4,0,.2,1); min-width: 2px;
+}
+.hbar-val { width: 64px; font-size: 13px; font-weight: 700; flex-shrink: 0; color: #1e293b; }
+
+/* Customer table */
+.customer-table-wrap { padding: 0 28px 24px; }
+.customer-table { width: 100%; border-collapse: collapse; font-size: 14px; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.04); }
+.customer-table th, .customer-table td { padding: 12px 16px; border-bottom: 1px solid #f1f5f9; text-align: left; }
+.customer-table th {
+  background: linear-gradient(180deg, #f8fafc, #f1f5f9); font-weight: 700; white-space: nowrap;
+  font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: #64748b;
+  border-bottom: 2px solid #e2e8f0;
+}
+.customer-table tr:hover td { background: #f8fafc; }
+.customer-table tbody tr:last-child td { border-bottom: none; }
+.customer-name-link { color: var(--primary); cursor: pointer; font-weight: 600; transition: color .15s; }
+.customer-name-link:hover { color: #1d4ed8; text-decoration: underline; }
+.customer-toolbar { display: flex; gap: 12px; padding: 24px 28px 0; }
+.customer-toolbar .toolbar-search { max-width: 300px; }
+
+/* Utility */
+.hidden { display: none !important; }
+.text-muted { color: #94a3b8; }
+.text-center { text-align: center; }
+.mt-8 { margin-top: 8px; }
+.mt-16 { margin-top: 16px; }
+.empty-state { text-align: center; padding: 80px 20px; color: #94a3b8; font-size: 15px; }
+.empty-state .icon { font-size: 48px; display: block; margin-bottom: 12px; opacity: .5; }
+.color-picker-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Scrollbar */
+.board::-webkit-scrollbar, .column-cards::-webkit-scrollbar, .content::-webkit-scrollbar { height: 6px; width: 6px; }
+.board::-webkit-scrollbar-track, .column-cards::-webkit-scrollbar-track, .content::-webkit-scrollbar-track { background: transparent; }
+.board::-webkit-scrollbar-thumb, .column-cards::-webkit-scrollbar-thumb, .content::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+.board::-webkit-scrollbar-thumb:hover, .column-cards::-webkit-scrollbar-thumb:hover, .content::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+/* ═══════════ Auth Screen ═══════════ */
+.auth-screen {
+  display: flex; align-items: center; justify-content: center; height: 100vh;
+  background: linear-gradient(135deg, #0f0c29 0%, #1a1a2e 30%, #16213e 60%, #0f3460 100%);
+  position: relative; overflow: hidden;
+}
+.auth-screen::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 20% 50%, rgba(59,130,246,.15) 0%, transparent 50%),
+              radial-gradient(ellipse at 80% 20%, rgba(16,185,129,.1) 0%, transparent 50%),
+              radial-gradient(ellipse at 60% 80%, rgba(245,158,11,.08) 0%, transparent 50%);
+  animation: authGlow 8s ease-in-out infinite alternate;
+}
+@keyframes authGlow {
+  0% { opacity: .6; }
+  100% { opacity: 1; }
+}
+.auth-box {
+  background: rgba(255,255,255,.97); border-radius: 20px; padding: 44px 40px 36px;
+  width: 420px; box-shadow: 0 24px 80px rgba(0,0,0,.4), 0 0 0 1px rgba(255,255,255,.05);
+  position: relative; z-index: 1; backdrop-filter: blur(10px);
+}
+.auth-box h1 { font-size: 22px; text-align: center; margin-bottom: 2px; color: #1a1a2e; letter-spacing: .5px; }
+.auth-box .auth-subtitle { text-align: center; font-size: 13px; color: #94a3b8; margin-bottom: 28px; }
+.auth-tabs { display: flex; margin-bottom: 28px; background: #f1f5f9; border-radius: 10px; padding: 4px; }
+.auth-tab { flex: 1; text-align: center; padding: 10px; cursor: pointer; font-size: 14px; font-weight: 600; color: #94a3b8; border-radius: 8px; transition: all .25s; }
+.auth-tab.active { background: #fff; color: var(--primary); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+.auth-field { margin-bottom: 16px; }
+.auth-field label { display: block; font-size: 12px; color: #64748b; margin-bottom: 6px; font-weight: 600; letter-spacing: .3px; text-transform: uppercase; }
+.auth-field input, .auth-field select {
+  width: 100%; padding: 12px 14px; border: 2px solid #e2e8f0; border-radius: 10px;
+  font-size: 14px; outline: none; box-sizing: border-box; transition: all .2s; background: #f8fafc;
+}
+.auth-field input:focus, .auth-field select:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(59,130,246,.1); }
+.auth-btn {
+  width: 100%; padding: 13px; background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff;
+  border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer;
+  margin-top: 12px; transition: all .2s; letter-spacing: .5px; box-shadow: 0 4px 14px rgba(37,99,235,.3);
+}
+.auth-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(37,99,235,.4); }
+.auth-btn:active { transform: translateY(0); }
+.auth-error { color: var(--danger); font-size: 12px; text-align: center; min-height: 20px; margin-top: 8px; }
+.auth-switch { text-align: center; font-size: 13px; color: #94a3b8; margin-top: 16px; }
+.auth-switch a { color: var(--primary); cursor: pointer; text-decoration: none; font-weight: 600; }
+.auth-switch a:hover { text-decoration: underline; }
+
+/* Manager data table */
+.data-table-wrap { padding: 24px 28px; }
+.data-table { width: 100%; border-collapse: collapse; font-size: 13px; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.04); }
+.data-table th, .data-table td { padding: 11px 16px; border-bottom: 1px solid #f1f5f9; text-align: left; }
+.data-table th {
+  background: linear-gradient(180deg, #f8fafc, #f1f5f9); font-weight: 700; white-space: nowrap;
+  position: sticky; top: 0; font-size: 11px; text-transform: uppercase; letter-spacing: .5px;
+  color: #64748b; border-bottom: 2px solid #e2e8f0;
+}
+.data-table tr:hover td { background: #f8fafc; }
+.data-table tbody tr:last-child td { border-bottom: none; }
+.stage-tag { display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; letter-spacing: .2px; }
+.stage-lead { background: #e0e7ff; color: #3730a3; }
+.stage-opportunity { background: #dbeafe; color: #1e40af; }
+.stage-quotation { background: #bfdbfe; color: #1e3a8a; }
+.stage-negotiation { background: #93c5fd; color: #1e3a8a; }
+.stage-won { background: #d1fae5; color: #065f46; }
+.stage-lost { background: #fee2e2; color: #991b1b; }
+
+/* Agent import page */
+.import-page { padding: 24px 28px; }
+.import-page h2 { font-size: 20px; margin-bottom: 20px; font-weight: 800; color: #0f172a; }
+.import-page h3 { font-size: 15px; font-weight: 700; margin: 20px 0 10px; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<!-- Auth Screen -->
+<div id="authScreen" class="auth-screen">
+  <div class="auth-box">
+    <h1>辽宁阜新平安财险商机管理平台</h1>
+    <p class="auth-subtitle">请输入账号密码登录</p>
+    <div id="authForm"></div>
+    <div class="auth-error" id="authError"></div>
+  </div>
+</div>
+
+<!-- Main App -->
+<div id="appScreen" class="hidden">
+<div class="topbar">
+  <div class="topbar-title">辽宁阜新平安财险商机管理平台</div>
+  <div class="topbar-right">
+    <div class="user-info" id="userInfo"></div>
+    <button class="logout-btn" onclick="window.logout()">🚪 退出</button>
+  </div>
+</div>
+<div class="app-body">
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-nav" id="sidebarNav"></div>
+</div>
+
+<div class="main" id="main">
+  <div class="toolbar" id="toolbar">
+    <span class="toolbar-title" id="toolbarTitle">商机看板</span>
+    <input type="text" class="toolbar-search" id="searchInput" placeholder="搜索客户名称...">
+    <button class="btn btn-outline" id="btnImport">📥 导入</button>
+    <button class="btn btn-primary" id="btnNew">+ 新建商机</button>
+  </div>
+  <div class="content" id="content"></div>
+</div>
+</div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+(function() {
+// ──────────────── Data Layer ────────────────
+const STORAGE_KEY = 'insurance_crm_opportunities';
+const USERS_KEY = 'insurance_crm_users';
+
+function uid() {
+  if (typeof crypto !== 'undefined' && crypto.randomUUID) return crypto.randomUUID();
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+    var r = Math.random()*16|0, v = c==='x'?r:(r&0x3|0x8);
+    return v.toString(16);
+  });
+}
+
+// ── User management ──
+function loadUsers() {
+  try { return JSON.parse(localStorage.getItem(USERS_KEY)) || []; } catch(e) { return []; }
+}
+function saveUsers(users) { localStorage.setItem(USERS_KEY, JSON.stringify(users)); }
+
+function findUser(username) {
+  return loadUsers().find(function(u) { return u.username === username; });
+}
+
+function registerUser(username, password, role) {
+  var users = loadUsers();
+  if (findUser(username)) return { error: '用户名已存在，请换一个' };
+  if (role === 'manager') {
+    var hasManager = users.some(function(u) { return u.role === 'manager'; });
+    if (hasManager) return { error: '管理者账号已存在，仅允许注册一个' };
+  }
+  var user = { id: uid(), username: username, password: password, role: role, createdAt: new Date().toISOString() };
+  users.push(user);
+  saveUsers(users);
+  return { user: user };
+}
+
+function loginUser(username, password) {
+  var user = findUser(username);
+  if (!user || user.password !== password) return null;
+  return user;
+}
+
+function loadData() {
+  var raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) return [];
+  try { return JSON.parse(raw); } catch(e) { return []; }
+}
+
+function saveData(data) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch (e) {
+    showToast('存储空间不足，请清理旧数据', 'error');
+  }
+}
+
+function seedData(createdBy) {
+  var now = new Date().toISOString();
+  var seed = [
+    { id: uid(), customerName: '华为技术有限公司', insuranceType: '企业财产险', premium: 500000, stage: 'lead', contactName: '张伟', contactPhone: '13800138001', nextFollowUp: fmtDate(addDays(new Date(), 3)), probability: 30, competitor: '平安', expectedCloseDate: '2026-09', notes: '初次接触，需进一步沟通', createdAt: now, updatedAt: now, createdBy: createdBy },
+    { id: uid(), customerName: '比亚迪股份有限公司', insuranceType: '工程险', premium: 1200000, stage: 'opportunity', contactName: '李娜', contactPhone: '13900139002', nextFollowUp: fmtDate(addDays(new Date(), 7)), probability: 50, competitor: '人保,太保', expectedCloseDate: '2026-08', notes: '已提交方案', createdAt: now, updatedAt: now, createdBy: createdBy },
+    { id: uid(), customerName: '阿里巴巴集团', insuranceType: '责任险', premium: 800000, stage: 'quotation', contactName: '王强', contactPhone: '13700137003', nextFollowUp: fmtDate(addDays(new Date(), 5)), probability: 65, competitor: '', expectedCloseDate: '2026-07', notes: '报价已发送，等待反馈', createdAt: now, updatedAt: now, createdBy: createdBy },
+    { id: uid(), customerName: '腾讯科技有限公司', insuranceType: '意外险', premium: 350000, stage: 'negotiation', contactName: '赵敏', contactPhone: '13600136004', nextFollowUp: fmtDate(addDays(new Date(), 2)), probability: 75, competitor: '国寿', expectedCloseDate: '2026-06', notes: '价格谈判中', createdAt: now, updatedAt: now, createdBy: createdBy },
+    { id: uid(), customerName: '京东集团', insuranceType: '货运险', premium: 600000, stage: 'won', contactName: '陈刚', contactPhone: '13500135005', nextFollowUp: fmtDate(addDays(new Date(), 30)), probability: 100, competitor: '', expectedCloseDate: '2026-05', notes: '已签约', createdAt: now, updatedAt: now, createdBy: createdBy },
+    { id: uid(), customerName: '小米科技有限公司', insuranceType: '信用险', premium: 900000, stage: 'lost', contactName: '刘洋', contactPhone: '13400134006', nextFollowUp: '', probability: 0, competitor: '太保', expectedCloseDate: '', notes: '价格无优势，客户选择竞品', createdAt: now, updatedAt: now, createdBy: createdBy },
+  ];
+  saveData(seed);
+}
+
+// Ensure default users exist (idempotent)
+(function() {
+  var users = loadUsers();
+  if (users.length === 0) {
+    users.push({ id: uid(), username: 'admin', password: 'admin123', role: 'manager', createdAt: new Date().toISOString() });
+    users.push({ id: uid(), username: 'agent1', password: '123456', role: 'agent', createdAt: new Date().toISOString() });
+    saveUsers(users);
+  }
+})();
+
+// ──────────────── Utilities ────────────────
+function fmtDate(d) {
+  if (!d) return '';
+  if (typeof d === 'string') d = new Date(d);
+  return d.toISOString().slice(0, 10);
+}
+
+function addDays(d, n) { const r = new Date(d); r.setDate(r.getDate()+n); return r; }
+
+function fmtMoney(n) {
+  n = Number(n) || 0;
+  if (n >= 10000) return (n/10000).toLocaleString('zh-CN', {maximumFractionDigits:1}) + ' 万';
+  return n.toLocaleString('zh-CN');
+}
+
+function escHtml(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function escAttr(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function probBadge(p) {
+  if (p >= 70) return '<span class="badge badge-high">高 '+p+'%</span>';
+  if (p >= 40) return '<span class="badge badge-mid">中 '+p+'%</span>';
+  return '<span class="badge badge-low">低 '+p+'%</span>';
+}
+
+const STAGES = [
+  { key: 'lead', label: '线索', cls: 'column-lead' },
+  { key: 'opportunity', label: '机会', cls: 'column-opportunity' },
+  { key: 'quotation', label: '报价', cls: 'column-quotation' },
+  { key: 'negotiation', label: '谈判', cls: 'column-negotiation' },
+  { key: 'won', label: '成交', cls: 'column-won' },
+  { key: 'lost', label: '丢失', cls: 'column-lost' },
+];
+
+const INSURANCE_TYPES = ['企业财产险', '责任险', '工程险', '意外险', '货运险', '信用险', '保证险', '百万医疗', '车险', '其他'];
+
+const STAGE_MAP = { '线索':'lead','机会':'opportunity','报价':'quotation','谈判':'negotiation','成交':'won','丢失':'lost' };
+const STAGE_MAP_REV = { 'lead':'线索','opportunity':'机会','quotation':'报价','negotiation':'谈判','won':'成交','lost':'丢失' };
+
+// ──────────────── Toast ────────────────
+let toastId = 0;
+function showToast(msg, type) {
+  type = type || 'success';
+  var id = 'toast-'+ (++toastId);
+  var el = document.createElement('div');
+  el.className = 'toast toast-'+type;
+  el.id = id;
+  el.textContent = msg;
+  document.getElementById('toastContainer').appendChild(el);
+  setTimeout(function() {
+    var t = document.getElementById(id);
+    if (t) { t.style.opacity='0'; t.style.transition='opacity .3s'; setTimeout(function(){ if(t.parentNode)t.parentNode.removeChild(t); },300); }
+  }, 2500);
+}
+
+// ──────────────── State ────────────────
+var currentUser = null; // { id, username, role }
+var currentView = 'board';
+var opportunities = loadData();
+var editId = null;
+var searchQuery = '';
+
+// ──────────────── Auth UI ────────────────
+
+function renderAuthForm() {
+  var html = '';
+  html += '<div class="auth-field"><label>用户名</label><input type="text" id="authUsername" placeholder="请输入用户名"></div>';
+  html += '<div class="auth-field"><label>密码</label><input type="password" id="authPassword" placeholder="请输入密码"></div>';
+  html += '<button class="auth-btn" onclick="window.handleAuth()">登录</button>';
+  document.getElementById('authForm').innerHTML = html;
+  document.getElementById('authError').textContent = '';
+}
+
+window.handleAuth = function() {
+  var username = document.getElementById('authUsername').value.trim();
+  var password = document.getElementById('authPassword').value;
+  if (!username || !password) {
+    document.getElementById('authError').textContent = '请填写用户名和密码';
+    return;
+  }
+  var user = loginUser(username, password);
+  if (!user) {
+    document.getElementById('authError').textContent = '用户名或密码错误';
+    return;
+  }
+  currentUser = user;
+  // Seed demo data if first login and no data
+  if (loadData().length === 0 && user.role === 'agent') {
+    seedData(user.id);
+    opportunities = loadData();
+  } else {
+    opportunities = loadData();
+  }
+  enterApp();
+};
+
+function enterApp() {
+  document.getElementById('authScreen').classList.add('hidden');
+  document.getElementById('appScreen').classList.remove('hidden');
+  document.body.style.background = '#f0f2f5';
+  currentView = currentUser.role === 'agent' ? 'board' : 'dashboard';
+  updateUserInfo();
+  renderSidebar();
+  renderView();
+}
+
+window.logout = function() {
+  currentUser = null;
+  currentView = 'board';
+  searchQuery = '';
+  document.getElementById('authScreen').classList.remove('hidden');
+  document.getElementById('appScreen').classList.add('hidden');
+  document.body.style.background = '';
+  renderAuthForm();
+};
+
+function updateUserInfo() {
+  if (!currentUser) return;
+  var roleLabel = currentUser.role === 'agent' ? '业务员' : '管理者';
+  var roleCls = currentUser.role === 'agent' ? 'agent' : 'manager';
+  document.getElementById('userInfo').innerHTML = '👤 <b>'+escHtml(currentUser.username)+'</b> <span class="user-role-tag '+roleCls+'">'+roleLabel+'</span>';
+}
+
+// ──────────────── Auth-gated Data Access ────────────────
+function getMyOpps() {
+  if (!currentUser) return [];
+  if (currentUser.role === 'manager') return opportunities; // manager sees all
+  return opportunities.filter(function(o) { return o.createdBy === currentUser.id; });
+}
+
+// ──────────────── Sidebar ────────────────
+var agentNav = [
+  { view: 'board', icon: '📋', label: '看板视图' },
+  { view: 'import', icon: '📥', label: '导入商机' },
+];
+var managerNav = [
+  { view: 'dashboard', icon: '📈', label: '数据概览' },
+  { view: 'customers', icon: '👥', label: '客户管理' },
+  { view: 'allOpps', icon: '📋', label: '全部商机' },
+];
+
+function renderSidebar() {
+  var nav = (currentUser && currentUser.role === 'agent') ? agentNav : managerNav;
+  var html = '';
+  nav.forEach(function(item) {
+    var active = currentView === item.view ? ' active' : '';
+    html += '<div class="sidebar-nav-item'+active+'" data-view="'+item.view+'"><span class="icon">'+item.icon+'</span> '+item.label+'</div>';
+  });
+  document.getElementById('sidebarNav').innerHTML = html;
+
+  // Bind nav clicks
+  document.querySelectorAll('#sidebarNav .sidebar-nav-item').forEach(function(item) {
+    item.addEventListener('click', function() {
+      document.querySelectorAll('#sidebarNav .sidebar-nav-item').forEach(function(i) { i.classList.remove('active'); });
+      item.classList.add('active');
+      currentView = item.dataset.view;
+      searchQuery = '';
+      document.getElementById('searchInput').value = '';
+      renderView();
+    });
+  });
+}
+
+// ──────────────── Navigation (search) ────────────────
+document.getElementById('searchInput').addEventListener('input', function() {
+  searchQuery = this.value.trim().toLowerCase();
+  if (currentView === 'board') renderBoard();
+  else if (currentView === 'customers') renderCustomers();
+  else if (currentView === 'allOpps') renderAllOpps();
+});
+
+// ──────────────── Render ────────────────
+function renderView() {
+  var toolbar = document.getElementById('toolbar');
+  var titleEl = toolbar.querySelector('.toolbar-title');
+
+  if (currentView === 'board') {
+    titleEl.textContent = '商机看板';
+    toolbar.querySelector('#searchInput').style.display = '';
+    toolbar.querySelector('#btnImport').style.display = '';
+    toolbar.querySelector('#btnNew').style.display = '';
+    renderBoard();
+  } else if (currentView === 'import') {
+    titleEl.textContent = '导入商机';
+    toolbar.querySelector('#searchInput').style.display = 'none';
+    toolbar.querySelector('#btnImport').style.display = 'none';
+    toolbar.querySelector('#btnNew').style.display = 'none';
+    renderImportPage();
+  } else if (currentView === 'dashboard') {
+    titleEl.textContent = '数据概览';
+    toolbar.querySelector('#searchInput').style.display = 'none';
+    toolbar.querySelector('#btnImport').style.display = 'none';
+    toolbar.querySelector('#btnNew').style.display = 'none';
+    renderDashboard();
+  } else if (currentView === 'customers') {
+    titleEl.textContent = '客户管理';
+    toolbar.querySelector('#searchInput').style.display = '';
+    toolbar.querySelector('#btnImport').style.display = 'none';
+    toolbar.querySelector('#btnNew').style.display = 'none';
+    renderCustomers();
+  } else if (currentView === 'allOpps') {
+    titleEl.textContent = '全部商机';
+    toolbar.querySelector('#searchInput').style.display = '';
+    toolbar.querySelector('#btnImport').style.display = '';
+    toolbar.querySelector('#btnNew').style.display = '';
+    renderAllOpps();
+  }
+}
+
+// ──────────────── Board View ────────────────
+function getFilteredOpps() {
+  var opps = getMyOpps();
+  if (searchQuery) {
+    opps = opps.filter(function(o) { return o.customerName.toLowerCase().includes(searchQuery); });
+  }
+  return opps;
+}
+
+function renderBoard() {
+  var content = document.getElementById('content');
+  var opps = getFilteredOpps();
+  var wonOpps = opps.filter(function(o) { return o.stage === 'won'; });
+  var activeOpps = opps.filter(function(o) { return o.stage !== 'lost'; });
+  var totalPremium = opps.reduce(function(s,o) { return s + (Number(o.premium)||0); }, 0);
+  var wonRate = activeOpps.length > 0 ? Math.round(wonOpps.length / activeOpps.length * 100) : 0;
+  var now = new Date();
+  var thisMonth = now.getMonth();
+  var thisYear = now.getFullYear();
+  var newThisMonth = opps.filter(function(o) {
+    var d = new Date(o.createdAt);
+    return d.getMonth() === thisMonth && d.getFullYear() === thisYear;
+  }).length;
+
+  var html = '';
+  html += '<div class="stats-row">';
+  html += '<div class="stat-card"><span class="stat-label">商机总数</span><span class="stat-value">'+ opps.length +'</span></div>';
+  html += '<div class="stat-card"><span class="stat-label">预估总保费</span><span class="stat-value">'+ fmtMoney(totalPremium) +'</span></div>';
+  html += '<div class="stat-card"><span class="stat-label">赢单率</span><span class="stat-value">'+ wonRate +'%</span></div>';
+  html += '<div class="stat-card"><span class="stat-label">本月新增</span><span class="stat-value">'+ newThisMonth +'</span></div>';
+  html += '</div>';
+
+  html += '<div class="board">';
+  STAGES.forEach(function(stage) {
+    var stageOpps = opps.filter(function(o) { return o.stage === stage.key; });
+    var stagePremium = stageOpps.reduce(function(s,o) { return s + (Number(o.premium)||0); }, 0);
+    html += '<div class="column '+ stage.cls +'" data-stage="'+ stage.key +'">';
+    html += '<div class="column-header"><span>'+ stage.label +'</span><div><span class="column-count">'+ stageOpps.length +'</span><span style="font-size:11px;margin-left:4px">'+ fmtMoney(stagePremium) +'</span></div></div>';
+    html += '<div class="column-cards" data-stage="'+ stage.key +'" ondragover="window.handleDragOver(event)" ondragleave="window.handleDragLeave(event)" ondrop="window.handleDrop(event)">';
+    stageOpps.forEach(function(o) {
+      html += renderCard(o);
+    });
+    html += '</div></div>';
+  });
+  html += '</div>';
+
+  content.innerHTML = html;
+}
+
+function renderCard(o) {
+  var premiumVal = Number(o.premium) || 0;
+  var h = '';
+  h += '<div class="card" draggable="true" data-id="'+ escAttr(o.id) +'" data-stage="'+ escAttr(o.stage) +'" ondragstart="window.handleDragStart(event)" ondragend="window.handleDragEnd(event)" onclick="window.openEdit(\''+ escAttr(o.id) +'\')">';
+  h += '<div class="card-header"><span class="card-customer">'+ escHtml(o.customerName) +'</span></div>';
+  var types = (o.insuranceType||'').split(',').filter(Boolean);
+  if (types.length > 0) {
+    h += '<div style="display:flex;flex-wrap:wrap;gap:3px">';
+    types.forEach(function(t) {
+      h += '<span class="card-type">'+ escHtml(t.trim()) +'</span>';
+    });
+    h += '</div>';
+  }
+  h += '<div class="card-premium">¥'+ fmtMoney(premiumVal) +'</div>';
+  h += '<div class="card-meta">';
+  h += '<span>'+ escHtml(o.contactName||'-') +'</span>';
+  h += probBadge(Number(o.probability)||0);
+  h += '</div>';
+  if (o.nextFollowUp) {
+    h += '<div class="card-meta"><span style="font-size:11px">📅 '+ escHtml(o.nextFollowUp) +'</span></div>';
+  }
+  h += '</div>';
+  return h;
+}
+
+// ──────────────── Drag & Drop ────────────────
+var draggedId = null;
+window.handleDragStart = function(e) {
+  draggedId = e.target.closest('.card').dataset.id;
+  e.target.classList.add('dragging');
+  e.dataTransfer.setData('text/plain', draggedId);
+  e.dataTransfer.effectAllowed = 'move';
+};
+window.handleDragEnd = function(e) {
+  e.target.classList.remove('dragging');
+  draggedId = null;
+  document.querySelectorAll('.column-cards').forEach(function(c) { c.classList.remove('drag-over'); c.dataset.dragCounter = '0'; });
+};
+window.handleDragOver = function(e) {
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'move';
+  var el = e.currentTarget;
+  el.dataset.dragCounter = (parseInt(el.dataset.dragCounter) || 0) + 1;
+  el.classList.add('drag-over');
+};
+window.handleDragLeave = function(e) {
+  var el = e.currentTarget;
+  var c = (parseInt(el.dataset.dragCounter) || 0) - 1;
+  if (c <= 0) {
+    el.classList.remove('drag-over');
+    c = 0;
+  }
+  el.dataset.dragCounter = c;
+};
+window.handleDrop = function(e) {
+  e.preventDefault();
+  var el = e.currentTarget;
+  el.classList.remove('drag-over');
+  el.dataset.dragCounter = '0';
+  var toStage = el.dataset.stage;
+  var opp = opportunities.find(function(o) { return o.id === draggedId; });
+  if (!opp || opp.stage === toStage) return;
+
+  if (toStage === 'won') {
+    if (!confirm('确认将此商机标记为成交？\n赢单概率将设为 100%。')) return;
+    opp.stage = 'won';
+    opp.probability = 100;
+  } else if (toStage === 'lost') {
+    if (!confirm('确认将此商机标记为丢失？')) return;
+    opp.stage = 'lost';
+  } else {
+    opp.stage = toStage;
+  }
+
+  opp.updatedAt = new Date().toISOString();
+  saveData(opportunities);
+  renderBoard();
+  showToast('商机阶段已更新');
+};
+
+// ──────────────── Edit Modal ────────────────
+window.openEdit = function(id) {
+  editId = id || null;
+  var opp = id ? opportunities.find(function(o) { return o.id === id; }) : null;
+  var isNew = !opp;
+
+  var html = '';
+  html += '<div class="modal-overlay" id="editModalOverlay" onclick="if(event.target===this)window.closeEdit()">';
+  html += '<div class="modal">';
+  html += '<div class="modal-header"><span>'+ (isNew ? '新建商机' : '编辑商机') +'</span><button class="modal-close" onclick="window.closeEdit()">&times;</button></div>';
+  html += '<div class="modal-body">';
+  html += '<div class="form-grid">';
+
+  html += formField('客户名称 <span class="required">*</span>', '<input type="text" class="form-input" id="ef_customerName" value="'+ escAttr(opp?opp.customerName:'') +'" required>');
+  html += formField('险种', '<div style="display:flex;flex-wrap:wrap;gap:6px;padding-top:4px" id="ef_insuranceType">'+ INSURANCE_TYPES.map(function(t){ var checked = opp && opp.insuranceType && opp.insuranceType.split(',').map(function(s){return s.trim();}).includes(t); return '<label style="font-size:13px;cursor:pointer;display:flex;align-items:center;gap:3px;padding:3px 8px;border:1px solid '+(checked?'var(--primary)':'var(--border)')+';border-radius:4px;background:'+(checked?'#eff6ff':'#fff')+'"><input type="checkbox" value="'+t+'"'+(checked?' checked':'')+' style="margin:0">'+t+'</label>'; }).join('') +'</div>');
+  html += formField('预估保费（元）', '<input type="number" class="form-input" id="ef_premium" value="'+ (opp?opp.premium:'') +'" min="0">');
+  html += formField('阶段', '<select class="form-select" id="ef_stage">'+ STAGES.map(function(s){ return '<option value="'+s.key+'"'+(opp&&opp.stage===s.key?' selected':'')+'>'+s.label+'</option>'; }).join('') +'</select>');
+  html += formField('联系人', '<input type="text" class="form-input" id="ef_contactName" value="'+ escAttr(opp?opp.contactName:'') +'">');
+  html += formField('电话', '<input type="text" class="form-input" id="ef_contactPhone" value="'+ escAttr(opp?opp.contactPhone:'') +'">');
+  html += formField('下次跟进日期', '<input type="date" class="form-input" id="ef_nextFollowUp" value="'+ (opp?opp.nextFollowUp:'') +'">');
+  html += formField('赢单概率', '<input type="number" class="form-input" id="ef_probability" value="'+ (opp?opp.probability:'') +'" min="0" max="100">');
+  html += formField('预计成交日期', '<input type="month" class="form-input" id="ef_expectedCloseDate" value="'+ (opp?opp.expectedCloseDate:'') +'">');
+  html += formField('竞争对手', '<input type="text" class="form-input" id="ef_competitor" value="'+ escAttr(opp?opp.competitor:'') +'" placeholder="多个用逗号分隔">');
+  html += '<div class="form-group form-grid-full"><label class="form-label">备注</label><textarea class="form-textarea" id="ef_notes">'+ escHtml(opp?opp.notes||'':'') +'</textarea></div>';
+
+  html += '</div>';
+  html += '</div>';
+  html += '<div class="modal-footer">';
+  html += '<div class="footer-left">';
+  if (!isNew) {
+    html += '<button class="btn btn-danger" onclick="window.deleteOpp(\''+ escAttr(opp.id) +'\')">删除</button>';
+    if (opp.stage !== 'lost') {
+      html += '<button class="btn btn-warning" onclick="window.markLost(\''+ escAttr(opp.id) +'\')">标为丢失</button>';
+    }
+  }
+  html += '</div>';
+  html += '<div class="footer-right">';
+  html += '<button class="btn" style="background:#9ca3af;color:#fff" onclick="window.closeEdit()">取消</button>';
+  html += '<button class="btn btn-primary" onclick="window.saveOpp()">保存</button>';
+  html += '</div>';
+  html += '</div>';
+  html += '</div></div>';
+
+  var existing = document.getElementById('editModalOverlay');
+  if (existing) existing.remove();
+  var container = document.createElement('div');
+  container.innerHTML = html;
+  document.body.appendChild(container.firstElementChild);
+};
+
+window.closeEdit = function() {
+  var overlay = document.getElementById('editModalOverlay');
+  if (overlay) overlay.remove();
+  editId = null;
+};
+
+function formField(label, inputHtml) {
+  return '<div class="form-group"><label class="form-label">'+ label +'</label>'+ inputHtml +'</div>';
+}
+
+window.saveOpp = function() {
+  var customerName = document.getElementById('ef_customerName').value.trim();
+  if (!customerName) {
+    showToast('客户名称不能为空', 'error');
+    return;
+  }
+  var insuranceType = Array.from(document.querySelectorAll('#ef_insuranceType input:checked')).map(function(cb){return cb.value;}).join(',');
+  var premium = parseFloat(document.getElementById('ef_premium').value) || 0;
+  var stage = document.getElementById('ef_stage').value;
+  var contactName = document.getElementById('ef_contactName').value.trim();
+  var contactPhone = document.getElementById('ef_contactPhone').value.trim();
+  var nextFollowUp = document.getElementById('ef_nextFollowUp').value;
+  var probability = parseInt(document.getElementById('ef_probability').value) || 0;
+  var expectedCloseDate = document.getElementById('ef_expectedCloseDate').value;
+  var competitor = document.getElementById('ef_competitor').value.trim();
+  var notes = document.getElementById('ef_notes').value.trim();
+  var now = new Date().toISOString();
+
+  // Clamp probability
+  probability = Math.max(0, Math.min(100, probability));
+
+  if (editId) {
+    // Update
+    var opp = opportunities.find(function(o) { return o.id === editId; });
+    if (!opp) { closeEdit(); return; }
+    opp.customerName = customerName;
+    opp.insuranceType = insuranceType;
+    opp.premium = premium;
+    opp.stage = stage;
+    opp.contactName = contactName;
+    opp.contactPhone = contactPhone;
+    opp.nextFollowUp = nextFollowUp;
+    opp.probability = probability;
+    opp.expectedCloseDate = expectedCloseDate;
+    opp.competitor = competitor;
+    opp.notes = notes;
+    opp.updatedAt = now;
+  } else {
+    // Create
+    opportunities.push({
+      id: uid(),
+      customerName: customerName,
+      insuranceType: insuranceType,
+      premium: premium,
+      stage: stage,
+      contactName: contactName,
+      contactPhone: contactPhone,
+      nextFollowUp: nextFollowUp,
+      probability: probability,
+      expectedCloseDate: expectedCloseDate,
+      competitor: competitor,
+      notes: notes,
+      createdAt: now,
+      updatedAt: now,
+      createdBy: currentUser ? currentUser.id : ''
+    });
+  }
+
+  saveData(opportunities);
+  var wasEdit = !!editId;
+  editId = null;
+  closeEdit();
+  renderView();
+  showToast(wasEdit ? '商机已更新' : '商机已创建');
+};
+
+window.deleteOpp = function(id) {
+  if (!confirm('确认删除此商机？此操作不可恢复。')) return;
+  opportunities = opportunities.filter(function(o) { return o.id !== id; });
+  saveData(opportunities);
+  closeEdit();
+  renderView();
+  showToast('商机已删除');
+};
+
+window.markLost = function(id) {
+  if (!confirm('确认将此商机标为丢失？')) return;
+  var opp = opportunities.find(function(o) { return o.id === id; });
+  if (opp) {
+    opp.stage = 'lost';
+    opp.updatedAt = new Date().toISOString();
+    saveData(opportunities);
+    closeEdit();
+    renderView();
+    showToast('商机已标为丢失');
+  }
+};
+
+// ──────────────── Manager: Dashboard ────────────────
+function renderDashboard() {
+  var content = document.getElementById('content');
+  var totalPremiumAll = opportunities.reduce(function(s,o) { return s + (Number(o.premium)||0); }, 0);
+  var activeOpps = opportunities.filter(function(o) { return o.stage !== 'lost'; });
+  var wonOpps = opportunities.filter(function(o) { return o.stage === 'won'; });
+  var wonPremium = wonOpps.reduce(function(s,o) { return s + (Number(o.premium)||0); }, 0);
+  var wonRate = activeOpps.length > 0 ? Math.round(wonOpps.length / activeOpps.length * 100) : 0;
+
+  var html = '';
+  html += '<div class="section-stats">';
+  html += '<div class="stats-row">';
+  html += '<div class="stat-card"><span class="stat-label">商机总数</span><span class="stat-value">'+ opportunities.length +'</span></div>';
+  html += '<div class="stat-card"><span class="stat-label">预估总保费</span><span class="stat-value">'+ fmtMoney(totalPremiumAll) +'</span></div>';
+  html += '<div class="stat-card"><span class="stat-label">赢单率</span><span class="stat-value">'+ wonRate +'%</span></div>';
+  html += '<div class="stat-card"><span class="stat-label">成交额</span><span class="stat-value">'+ fmtMoney(wonPremium) +'</span></div>';
+  html += '</div>';
+
+  // Funnel chart
+  html += '<div class="chart-row">';
+  html += '<div class="chart-card">';
+  html += '<div class="chart-title">销售漏斗</div>';
+  html += '<div class="funnel">';
+
+  var stageCounts = {};
+  var stagePremiums = {};
+  STAGES.forEach(function(s) {
+    stageCounts[s.key] = opportunities.filter(function(o) { return o.stage === s.key; }).length;
+    stagePremiums[s.key] = opportunities.filter(function(o) { return o.stage === s.key; }).reduce(function(acc,o) { return acc + (Number(o.premium)||0); }, 0);
+  });
+
+  var maxCount = Math.max.apply(null, Object.values(stageCounts).concat([1]));
+  var colors = ['#93c5fd','#60a5fa','#3b82f6','#2563eb','#10b981','#ef4444'];
+
+  STAGES.forEach(function(s, i) {
+    var h = Math.max(10, (stageCounts[s.key]/maxCount)*180);
+    html += '<div class="funnel-bar-wrapper">';
+    html += '<div class="funnel-bar" style="height:'+h+'px;background:'+colors[i]+'">'+ stageCounts[s.key] +'</div>';
+    html += '<div class="funnel-stage">'+ s.label +'</div>';
+    html += '<div class="funnel-count">'+ fmtMoney(stagePremiums[s.key]) +'</div>';
+    html += '</div>';
+  });
+  html += '</div></div>';
+
+  // Insurance type distribution
+  var typeCounts = {};
+  opportunities.forEach(function(o) {
+    var types = (o.insuranceType||'').split(',').filter(Boolean);
+    types.forEach(function(t) {
+      t = t.trim();
+      if (!t) return;
+      typeCounts[t] = (typeCounts[t]||0) + 1;
+    });
+  });
+  var typeEntries = Object.entries(typeCounts).sort(function(a,b) { return b[1]-a[1]; });
+  var maxType = Math.max.apply(null, typeEntries.map(function(e){return e[1];}).concat([1]));
+
+  html += '<div class="chart-card">';
+  html += '<div class="chart-title">险种分布</div>';
+  typeEntries.forEach(function(e) {
+    var pct = (e[1]/maxType*100);
+    html += '<div class="hbar-row"><span class="hbar-label">'+ escHtml(e[0]) +'</span><div class="hbar-track"><div class="hbar-fill" style="width:'+pct+'%"></div></div><span class="hbar-val">'+ e[1] +' 个</span></div>';
+  });
+  html += '</div>';
+  html += '</div>';
+  html += '</div>';
+
+  content.innerHTML = html;
+}
+
+// ──────────────── Agent: Import Page ────────────────
+function renderImportPage() {
+  var content = document.getElementById('content');
+  var html = '';
+  html += '<div class="import-page">';
+  html += '<h2>📥 导入商机</h2>';
+  html += '<div class="import-dropzone" id="importPageDropzone" onclick="document.getElementById(\'importPageFileInput\').click()">';
+  html += '<div class="icon">📁</div><div>拖拽文件到此处，或点击选择文件</div><div style="font-size:12px;margin-top:4px">支持 .xlsx .xls .csv 格式</div>';
+  html += '</div>';
+  html += '<input type="file" id="importPageFileInput" accept=".xlsx,.xls,.csv" style="display:none" onchange="window.handleImportPageFile(event)">';
+  html += '<div style="margin-bottom:12px"><a href="#" onclick="window.downloadTemplate();return false" style="color:var(--primary);font-size:13px">📥 下载标准模板</a></div>';
+  html += '<div id="importPagePreview"></div>';
+  html += '<div id="importPageSummary" style="display:none"></div>';
+  html += '<div style="text-align:right;margin-top:12px"><button class="btn btn-primary" id="btnImportPageConfirm" style="display:none" onclick="window.confirmImportPage()">确认导入</button></div>';
+  html += '</div>';
+  content.innerHTML = html;
+
+  var dz = document.getElementById('importPageDropzone');
+  var dzDragCounter = 0;
+  dz.addEventListener('dragenter', function(e) { e.preventDefault(); dzDragCounter++; dz.classList.add('drag-over'); });
+  dz.addEventListener('dragleave', function(e) { dzDragCounter--; if (dzDragCounter <= 0) { dz.classList.remove('drag-over'); dzDragCounter = 0; } });
+  dz.addEventListener('drop', function(e) {
+    e.preventDefault();
+    dz.classList.remove('drag-over');
+    var file = e.dataTransfer.files[0];
+    if (!file) { showToast('请拖拽文件而非文本', 'error'); return; }
+    processImportFilePage(file);
+  });
+
+  window._importPageData = [];
+};
+
+window.handleImportPageFile = function(e) {
+  var file = e.target.files[0];
+  if (file) processImportFilePage(file);
+};
+
+function processImportFilePage(file) {
+  var reader = new FileReader();
+  reader.onload = function(evt) {
+    var data = new Uint8Array(evt.target.result);
+    var wb;
+    try { wb = XLSX.read(data, { type: 'array' }); } catch(err) { showToast('文件解析失败', 'error'); return; }
+    if (!wb.SheetNames || wb.SheetNames.length === 0) { showToast('文件中没有工作表', 'error'); return; }
+    var ws = wb.Sheets[wb.SheetNames[0]];
+    var rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+    if (rows.length === 0) { showToast('文件中没有数据', 'error'); return; }
+    parseImportPageRows(rows);
+  };
+  reader.onerror = function() { showToast('文件读取失败', 'error'); };
+  reader.readAsArrayBuffer(file);
+}
+
+function parseImportPageRows(rows) {
+  var results = [];
+  rows.forEach(function(row, idx) {
+    var customerName = String(resolveCol(row, 'customerName')).trim();
+    var insuranceType = String(resolveCol(row, 'insuranceType')).trim() || '其他';
+    var premium = parseFloat(resolveCol(row, 'premium')) || 0;
+    var rawStage = String(resolveCol(row, 'stage')).trim();
+    var stage = STAGE_MAP[rawStage] || (STAGE_MAP_REV[rawStage.toLowerCase()] ? rawStage.toLowerCase() : 'lead');
+    var status = !customerName ? 'skip' : (opportunities.find(function(o) { return o.customerName === customerName; }) ? 'update' : 'new');
+
+    results.push({
+      idx: idx + 1, customerName: customerName, insuranceType: insuranceType,
+      premium: premium, stage: stage,
+      contactName: String(resolveCol(row, 'contactName')).trim(),
+      contactPhone: String(resolveCol(row, 'contactPhone')).trim(),
+      nextFollowUp: String(resolveCol(row, 'nextFollowUp')).trim(),
+      probability: Math.max(0, Math.min(100, parseInt(resolveCol(row, 'probability')) || 0)),
+      competitor: String(resolveCol(row, 'competitor')).trim(),
+      expectedCloseDate: String(resolveCol(row, 'expectedCloseDate')).trim(),
+      notes: String(resolveCol(row, 'notes')).trim(),
+      status: status
+    });
+  });
+
+  window._importPageData = results;
+  var total = results.length;
+  var newCount = results.filter(function(r) { return r.status === 'new'; }).length;
+  var updateCount = results.filter(function(r) { return r.status === 'update'; }).length;
+  var skipCount = results.filter(function(r) { return r.status === 'skip'; }).length;
+
+  var summaryEl = document.getElementById('importPageSummary');
+  summaryEl.style.display = 'flex';
+  summaryEl.innerHTML = '';
+  summaryEl.innerHTML += '<div class="import-summary-item"><span class="tag tag-info">共 '+total+' 条</span></div>';
+  summaryEl.innerHTML += '<div class="import-summary-item"><span class="tag tag-new">新增 '+newCount+'</span></div>';
+  summaryEl.innerHTML += '<div class="import-summary-item"><span class="tag tag-update">更新 '+updateCount+'</span></div>';
+  summaryEl.innerHTML += '<div class="import-summary-item"><span class="tag tag-skip">跳过 '+skipCount+'</span></div>';
+
+  var previewEl = document.getElementById('importPagePreview');
+  var html = '<div style="max-height:300px;overflow:auto"><table class="import-preview-table"><thead><tr>';
+  html += '<th>#</th><th>状态</th><th>客户名称</th><th>险种</th><th>保费</th><th>阶段</th></tr></thead><tbody>';
+  results.forEach(function(r) {
+    var statusTag = r.status === 'new' ? '<span class="tag tag-new">新增</span>' : r.status === 'update' ? '<span class="tag tag-update">更新</span>' : '<span class="tag tag-skip">跳过</span>';
+    html += '<tr><td>'+r.idx+'</td><td>'+statusTag+'</td><td>'+escHtml(r.customerName||'-')+'</td><td>'+escHtml(r.insuranceType)+'</td><td>'+fmtMoney(r.premium)+'</td><td>'+(STAGE_MAP_REV[r.stage]||r.stage)+'</td></tr>';
+  });
+  html += '</tbody></table></div>';
+  previewEl.innerHTML = html;
+
+  var btn = document.getElementById('btnImportPageConfirm');
+  var importable = newCount + updateCount;
+  if (importable > 0) { btn.style.display = ''; btn.textContent = '确认导入 ' + importable + ' 条'; }
+  else { btn.style.display = 'none'; }
+}
+
+window.confirmImportPage = function() {
+  var data = window._importPageData;
+  if (!data || data.length === 0) return;
+  var imported = 0, now = new Date().toISOString();
+  data.forEach(function(r) {
+    if (r.status === 'skip') return;
+    if (r.status === 'update') {
+      var opp = opportunities.find(function(o) { return o.customerName === r.customerName; });
+      if (opp) {
+        opp.customerName = r.customerName; opp.insuranceType = r.insuranceType; opp.premium = r.premium;
+        opp.stage = r.stage; opp.contactName = r.contactName; opp.contactPhone = r.contactPhone;
+        opp.nextFollowUp = r.nextFollowUp; opp.probability = r.probability; opp.competitor = r.competitor;
+        opp.expectedCloseDate = r.expectedCloseDate; opp.notes = r.notes; opp.updatedAt = now;
+        imported++;
+      }
+    } else {
+      opportunities.push({
+        id: uid(), customerName: r.customerName, insuranceType: r.insuranceType, premium: r.premium,
+        stage: r.stage, contactName: r.contactName, contactPhone: r.contactPhone,
+        nextFollowUp: r.nextFollowUp, probability: r.probability, competitor: r.competitor,
+        expectedCloseDate: r.expectedCloseDate, notes: r.notes, createdAt: now, updatedAt: now,
+        createdBy: currentUser ? currentUser.id : ''
+      });
+      imported++;
+    }
+  });
+  saveData(opportunities);
+  renderView();
+  showToast('成功导入 ' + imported + ' 条商机');
+};
+
+// ──────────────── Manager: All Opportunities ────────────────
+function renderAllOpps() {
+  var content = document.getElementById('content');
+  var opps = getFilteredOpps();
+  var html = '';
+  html += '<div class="data-table-wrap">';
+  html += '<table class="data-table"><thead><tr>';
+  html += '<th>客户名称</th><th>险种</th><th>保费</th><th>阶段</th><th>联系人</th><th>电话</th><th>概率</th><th>下次跟进</th><th>竞争对手</th><th>更新于</th>';
+  html += '</tr></thead><tbody>';
+  if (opps.length === 0) {
+    html += '<tr><td colspan="10" class="text-center text-muted" style="padding:40px">暂无数据</td></tr>';
+  } else {
+    opps.forEach(function(o) {
+      var stageLabel = STAGE_MAP_REV[o.stage] || o.stage;
+      html += '<tr>';
+      html += '<td style="font-weight:600">'+escHtml(o.customerName)+'</td>';
+      html += '<td>'+escHtml(o.insuranceType)+'</td>';
+      html += '<td>'+fmtMoney(o.premium)+'</td>';
+      html += '<td><span class="stage-tag stage-'+o.stage+'">'+stageLabel+'</span></td>';
+      html += '<td>'+escHtml(o.contactName||'-')+'</td>';
+      html += '<td>'+escHtml(o.contactPhone||'-')+'</td>';
+      html += '<td>'+(o.probability||0)+'%</td>';
+      html += '<td>'+escHtml(o.nextFollowUp||'-')+'</td>';
+      html += '<td>'+escHtml(o.competitor||'-')+'</td>';
+      html += '<td style="font-size:11px;color:#999">'+fmtDate(new Date(o.updatedAt))+'</td>';
+      html += '</tr>';
+    });
+  }
+  html += '</tbody></table></div>';
+  content.innerHTML = html;
+}
+
+// ──────────────── Manager: Customers ────────────────
+function renderCustomers() {
+  var content = document.getElementById('content');
+
+  // Aggregate by customer name
+  var map = {};
+  opportunities.forEach(function(o) {
+    var key = o.customerName;
+    if (!map[key]) {
+      map[key] = { name: key, industries: {}, count: 0, latest: '', contacts: [], phones: [] };
+    }
+    map[key].count++;
+    if (o.insuranceType) {
+      o.insuranceType.split(',').forEach(function(t) { t = t.trim(); if (t) map[key].industries[t] = true; });
+    }
+    if (o.contactName) map[key].contacts.push(o.contactName);
+    if (o.contactPhone) map[key].phones.push(o.contactPhone);
+    if (o.updatedAt > map[key].latest) map[key].latest = o.updatedAt;
+  });
+
+  var list = Object.values(map);
+  if (searchQuery) {
+    list = list.filter(function(c) { return c.name.toLowerCase().includes(searchQuery); });
+  }
+  list.sort(function(a,b) { return b.count - a.count; });
+
+  var html = '';
+  html += '<div class="customer-toolbar"><input type="text" class="toolbar-search" id="customerSearchInput" placeholder="搜索客户名称..." value="'+ escAttr(searchQuery) +'" oninput="window.onCustomerSearchInput(event)"></div>';
+  html += '<div class="customer-table-wrap">';
+  html += '<table class="customer-table"><thead><tr><th>客户名称</th><th>行业</th><th>联系人</th><th>电话</th><th>商机数</th><th>最新跟进</th></tr></thead><tbody>';
+
+  if (list.length === 0) {
+    html += '<tr><td colspan="6" class="text-center text-muted" style="padding:40px">暂无客户数据</td></tr>';
+  } else {
+    list.forEach(function(c) {
+      var industries = Object.keys(c.industries).slice(0, 3).join('/');
+      var contact = [...new Set(c.contacts)].slice(0,2).join(', ');
+      var phone = [...new Set(c.phones)].slice(0,2).join(', ');
+      var latest = c.latest ? fmtDate(new Date(c.latest)) : '-';
+      html += '<tr>';
+      html += '<td><span class="customer-name-link" data-customer="'+ escAttr(c.name) +'">'+ escHtml(c.name) +'</span></td>';
+      html += '<td>'+ escHtml(industries||'-') +'</td>';
+      html += '<td>'+ escHtml(contact||'-') +'</td>';
+      html += '<td>'+ escHtml(phone||'-') +'</td>';
+      html += '<td>'+ c.count +'</td>';
+      html += '<td>'+ latest +'</td>';
+      html += '</tr>';
+    });
+  }
+
+  html += '</tbody></table></div>';
+  content.innerHTML = html;
+}
+
+
+// ──────────────── Import ────────────────
+window.showImport = function() {
+  var html = '';
+  html += '<div class="modal-overlay" id="importModalOverlay" onclick="if(event.target===this)window.closeImport()">';
+  html += '<div class="modal" style="max-width:720px">';
+  html += '<div class="modal-header"><span>导入商机</span><button class="modal-close" onclick="window.closeImport()">&times;</button></div>';
+  html += '<div class="modal-body">';
+  html += '<div class="import-dropzone" id="importDropzone" onclick="document.getElementById(\'importFileInput\').click()">';
+  html += '<div class="icon">📁</div><div>拖拽文件到此处，或点击选择文件</div><div style="font-size:12px;margin-top:4px">支持 .xlsx .xls .csv 格式</div>';
+  html += '</div>';
+  html += '<input type="file" id="importFileInput" accept=".xlsx,.xls,.csv" style="display:none" onchange="window.handleImportFile(event)">';
+  html += '<div style="margin-bottom:12px"><a href="#" onclick="window.downloadTemplate();return false" style="color:var(--primary);font-size:13px">📥 下载标准模板</a></div>';
+  html += '<div id="importPreview"></div>';
+  html += '<div id="importSummary" style="display:none"></div>';
+  html += '<div style="text-align:right;margin-top:12px"><button class="btn btn-primary" id="btnConfirmImport" style="display:none" onclick="window.confirmImport()">确认导入</button></div>';
+  html += '</div></div></div>';
+
+  var existing = document.getElementById('importModalOverlay');
+  if (existing) existing.remove();
+  var container = document.createElement('div');
+  container.innerHTML = html;
+  document.body.appendChild(container.firstElementChild);
+
+  // Drag-and-drop on dropzone
+  var dz = document.getElementById('importDropzone');
+  var dzDragCounter = 0;
+  dz.addEventListener('dragenter', function(e) { e.preventDefault(); dzDragCounter++; dz.classList.add('drag-over'); });
+  dz.addEventListener('dragleave', function(e) { dzDragCounter--; if (dzDragCounter <= 0) { dz.classList.remove('drag-over'); dzDragCounter = 0; } });
+  dz.addEventListener('drop', function(e) {
+    e.preventDefault();
+    dz.classList.remove('drag-over');
+    var file = e.dataTransfer.files[0];
+    if (!file) { showToast('请拖拽文件而非文本', 'error'); return; }
+    processImportFile(file);
+  });
+
+  // Store parsed data for confirmation
+  window._importData = [];
+};
+
+window.closeImport = function() {
+  var overlay = document.getElementById('importModalOverlay');
+  if (overlay) overlay.remove();
+  window._importData = [];
+};
+
+window.handleImportFile = function(e) {
+  var file = e.target.files[0];
+  if (file) processImportFile(file);
+};
+
+function processImportFile(file) {
+  var reader = new FileReader();
+  reader.onload = function(evt) {
+    var data = new Uint8Array(evt.target.result);
+    var wb;
+    try {
+      wb = XLSX.read(data, { type: 'array' });
+    } catch(err) {
+      showToast('文件解析失败，请检查文件格式', 'error');
+      return;
+    }
+    if (!wb.SheetNames || wb.SheetNames.length === 0) {
+      showToast('文件中没有工作表', 'error');
+      return;
+    }
+    var ws = wb.Sheets[wb.SheetNames[0]];
+    var rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+    if (rows.length === 0) {
+      showToast('文件中没有数据', 'error');
+      return;
+    }
+    parseImportRows(rows);
+  };
+  reader.onerror = function() { showToast('文件读取失败，请重试', 'error'); };
+  reader.readAsArrayBuffer(file);
+}
+
+// Column name mapping
+var colMap = {
+  'customerName': ['客户名称', 'customerName'],
+  'insuranceType': ['险种', 'insuranceType'],
+  'premium': ['预估保费', 'premium'],
+  'stage': ['阶段', 'stage'],
+  'contactName': ['联系人', 'contactName'],
+  'contactPhone': ['电话', 'contactPhone'],
+  'nextFollowUp': ['下次跟进日期', 'nextFollowUp'],
+  'probability': ['赢单概率', 'probability'],
+  'competitor': ['竞争对手', 'competitor'],
+  'expectedCloseDate': ['预计成交日期', 'expectedCloseDate'],
+  'notes': ['备注', 'notes'],
+};
+
+function resolveCol(row, field) {
+  var aliases = colMap[field];
+  for (var i = 0; i < aliases.length; i++) {
+    if (row[aliases[i]] !== undefined) return row[aliases[i]];
+  }
+  return '';
+}
+
+function parseImportRows(rows) {
+  var results = [];
+  rows.forEach(function(row, idx) {
+    var customerName = String(resolveCol(row, 'customerName')).trim();
+    var insuranceType = String(resolveCol(row, 'insuranceType')).trim() || '其他';
+    var premium = parseFloat(resolveCol(row, 'premium')) || 0;
+    var rawStage = String(resolveCol(row, 'stage')).trim();
+    var contactName = String(resolveCol(row, 'contactName')).trim();
+    var contactPhone = String(resolveCol(row, 'contactPhone')).trim();
+    var nextFollowUp = String(resolveCol(row, 'nextFollowUp')).trim();
+    var probability = parseInt(resolveCol(row, 'probability')) || 0;
+    var competitor = String(resolveCol(row, 'competitor')).trim();
+    var expectedCloseDate = String(resolveCol(row, 'expectedCloseDate')).trim();
+    var notes = String(resolveCol(row, 'notes')).trim();
+
+    // Map stage
+    var stage = '';
+    if (STAGE_MAP[rawStage]) {
+      stage = STAGE_MAP[rawStage];
+    } else if (STAGE_MAP_REV[rawStage.toLowerCase()]) {
+      stage = rawStage.toLowerCase();
+    } else {
+      stage = 'lead'; // default
+    }
+
+    // Determine status: new, update, skip
+    var status = 'new';
+    if (!customerName) {
+      status = 'skip';
+    } else {
+      var existing = opportunities.find(function(o) {
+        return o.customerName === customerName;
+      });
+      if (existing) status = 'update';
+    }
+
+    results.push({
+      idx: idx + 1,
+      customerName: customerName,
+      insuranceType: insuranceType,
+      premium: premium,
+      stage: stage,
+      contactName: contactName,
+      contactPhone: contactPhone,
+      nextFollowUp: nextFollowUp,
+      probability: Math.max(0, Math.min(100, probability)),
+      competitor: competitor,
+      expectedCloseDate: expectedCloseDate,
+      notes: notes,
+      status: status
+    });
+  });
+
+  window._importData = results;
+  renderImportPreview(results);
+}
+
+function renderImportPreview(results) {
+  var total = results.length;
+  var newCount = results.filter(function(r) { return r.status === 'new'; }).length;
+  var updateCount = results.filter(function(r) { return r.status === 'update'; }).length;
+  var skipCount = results.filter(function(r) { return r.status === 'skip'; }).length;
+
+  var summaryEl = document.getElementById('importSummary');
+  summaryEl.style.display = 'flex';
+  summaryEl.innerHTML = '';
+  summaryEl.innerHTML += '<div class="import-summary-item"><span class="tag tag-info">共 '+total+' 条</span></div>';
+  summaryEl.innerHTML += '<div class="import-summary-item"><span class="tag tag-new">新增 '+newCount+'</span></div>';
+  summaryEl.innerHTML += '<div class="import-summary-item"><span class="tag tag-update">更新 '+updateCount+'</span></div>';
+  summaryEl.innerHTML += '<div class="import-summary-item"><span class="tag tag-skip">跳过 '+skipCount+'</span></div>';
+
+  var previewEl = document.getElementById('importPreview');
+  var html = '<div style="max-height:300px;overflow:auto"><table class="import-preview-table"><thead><tr>';
+  html += '<th>#</th><th>状态</th><th>客户名称</th><th>险种</th><th>保费</th><th>阶段</th>';
+  html += '</tr></thead><tbody>';
+  results.forEach(function(r) {
+    var statusTag = r.status === 'new' ? '<span class="tag tag-new">新增</span>' : r.status === 'update' ? '<span class="tag tag-update">更新</span>' : '<span class="tag tag-skip">跳过</span>';
+    html += '<tr>';
+    html += '<td>'+ r.idx +'</td>';
+    html += '<td>'+ statusTag +'</td>';
+    html += '<td>'+ escHtml(r.customerName||'-') +'</td>';
+    html += '<td>'+ escHtml(r.insuranceType) +'</td>';
+    html += '<td>'+ fmtMoney(r.premium) +'</td>';
+    html += '<td>'+ (STAGE_MAP_REV[r.stage]||r.stage) +'</td>';
+    html += '</tr>';
+  });
+  html += '</tbody></table></div>';
+  previewEl.innerHTML = html;
+
+  var btn = document.getElementById('btnConfirmImport');
+  var importable = newCount + updateCount;
+  if (importable > 0) {
+    btn.style.display = '';
+    btn.textContent = '确认导入 ' + importable + ' 条';
+  } else {
+    btn.style.display = 'none';
+  }
+}
+
+window.confirmImport = function() {
+  var data = window._importData;
+  if (!data || data.length === 0) return;
+
+  var imported = 0;
+  var now = new Date().toISOString();
+
+  data.forEach(function(r) {
+    if (r.status === 'skip') return;
+
+    if (r.status === 'update') {
+      var opp = opportunities.find(function(o) {
+        return o.customerName === r.customerName;
+      });
+      if (opp) {
+        opp.customerName = r.customerName;
+        opp.insuranceType = r.insuranceType;
+        opp.premium = r.premium;
+        opp.stage = r.stage;
+        opp.contactName = r.contactName;
+        opp.contactPhone = r.contactPhone;
+        opp.nextFollowUp = r.nextFollowUp;
+        opp.probability = r.probability;
+        opp.competitor = r.competitor;
+        opp.expectedCloseDate = r.expectedCloseDate;
+        opp.notes = r.notes;
+        opp.updatedAt = now;
+        imported++;
+      }
+    } else if (r.status === 'new') {
+      opportunities.push({
+        id: uid(),
+        customerName: r.customerName,
+        insuranceType: r.insuranceType,
+        premium: r.premium,
+        stage: r.stage,
+        contactName: r.contactName,
+        contactPhone: r.contactPhone,
+        nextFollowUp: r.nextFollowUp,
+        probability: r.probability,
+        competitor: r.competitor,
+        expectedCloseDate: r.expectedCloseDate,
+        notes: r.notes,
+        createdAt: now,
+        updatedAt: now,
+        createdBy: currentUser ? currentUser.id : ''
+      });
+      imported++;
+    }
+  });
+
+  saveData(opportunities);
+  closeImport();
+  renderView();
+  showToast('成功导入 ' + imported + ' 条商机');
+};
+
+window.downloadTemplate = function() {
+  var headers = ['客户名称','险种','预估保费','阶段','联系人','电话','下次跟进日期','赢单概率','预计成交日期','竞争对手','备注'];
+  var sample = ['示例公司','企业财产险','100000','线索','张三','13800138000','2026-06-01','50','2026-12','人保','示例备注'];
+  var bom = '﻿';
+  var csvContent = bom + headers.join(',') + '\n' + sample.join(',');
+  var blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = '商机导入模板.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('模板已下载');
+};
+
+// ──────────────── Event Bindings ────────────────
+document.getElementById('btnNew').addEventListener('click', function() { window.openEdit(); });
+document.getElementById('btnImport').addEventListener('click', function() { window.showImport(); });
+
+// Event delegation: customer name link clicks
+document.getElementById('main').addEventListener('click', function(e) {
+  var link = e.target.closest('.customer-name-link');
+  if (link) {
+    var name = link.dataset.customer;
+    searchQuery = name.toLowerCase();
+    document.getElementById('searchInput').value = name;
+    if (currentUser && currentUser.role === 'manager') {
+      // Manager: show all opportunities filtered by customer
+      currentView = 'allOpps';
+      document.querySelectorAll('#sidebarNav .sidebar-nav-item').forEach(function(i) { i.classList.remove('active'); });
+      var allItem = document.querySelector('#sidebarNav [data-view="allOpps"]');
+      if (allItem) allItem.classList.add('active');
+      renderAllOpps();
+    } else {
+      // Agent: show board filtered by customer
+      currentView = 'board';
+      document.querySelectorAll('#sidebarNav .sidebar-nav-item').forEach(function(i) { i.classList.remove('active'); });
+      var boardItem = document.querySelector('#sidebarNav [data-view="board"]');
+      if (boardItem) boardItem.classList.add('active');
+      renderBoard();
+    }
+  }
+});
+
+window.onCustomerSearchInput = function(e) {
+  searchQuery = e.target.value.trim().toLowerCase();
+  document.getElementById('searchInput').value = searchQuery;
+  renderCustomers();
+};
+
+// Keyboard: Escape to close modals
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    if (document.getElementById('importModalOverlay')) window.closeImport();
+    if (document.getElementById('editModalOverlay')) window.closeEdit();
+  }
+});
+
+// ──────────────── Init ────────────────
+renderAuthForm();
+})();
+</script>
+
+</body>
+</html>
